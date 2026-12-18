@@ -27,6 +27,7 @@ W, H = 1000, 330
 LEFT, RIGHT = 48, 952
 GROUND = 268
 TALLEST = 140
+AXIS = 64  # width of the scale column on the left
 
 QUERY = """query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
@@ -74,11 +75,22 @@ def month_labels(weeks, xs):
         for offset in range(7):
             day = start + dt.timedelta(days=offset)
             if day.day == 1:
-                if x - last_x >= 44 and LEFT + 16 <= x <= RIGHT - 16:
+                if x - last_x >= 44 and LEFT + AXIS <= x <= RIGHT - 16:
                     labels.append((x, day.strftime("%b").upper()))
                     last_x = x
                 break
     return labels
+
+
+def scale(peak):
+    """A round top value and 3-5 evenly spaced ticks for the left-hand scale."""
+    if peak <= 0:
+        return 1, [0, 1]
+    mag = 10 ** math.floor(math.log10(peak / 3))
+    step = next(m * mag for m in (1, 2, 5, 10) if m * mag >= peak / 3)
+    step = max(int(step), 1)
+    top = math.ceil(peak / step) * step
+    return top, list(range(0, top + 1, step))
 
 
 def render(weeks):
@@ -89,8 +101,13 @@ def render(weeks):
     rng = random.Random(USER)  # the same field shape every day for the same user
 
     n = len(weeks)
-    step = (RIGHT - LEFT - 56) / max(n - 1, 1)  # leaves room for the last plume
-    xs = [LEFT + 16 + i * step for i in range(n)]
+    first = LEFT + AXIS + 12
+    step = (RIGHT - 40 - first) / max(n - 1, 1)  # leaves room for the last plume
+    xs = [first + i * step for i in range(n)]
+    top, ticks = scale(peak)
+
+    def y(value):
+        return GROUND - TALLEST * value / top
 
     s = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
@@ -105,21 +122,30 @@ def render(weeks):
         f'<text xml:space="preserve" x="{LEFT}" y="56" class="sans" font-size="15" font-weight="700" letter-spacing="3" '
         f'fill="{ACCENT}">THE FIELD <tspan fill="{LABEL}" font-weight="400" letter-spacing="1">· contributions</tspan></text>',
         f'<text x="{LEFT}" y="86" class="mono" font-size="16" fill="{TEXT}">'
-        f'One stalk per week, last 52 weeks · red: the 3 busiest</text>',
+        f'52 weeks, one stalk each · height = contributions · red: top 3</text>',
         f'<text xml:space="preserve" x="{RIGHT}" y="56" text-anchor="end" class="mono" font-size="16" fill="{TEXT}">'
         f'<tspan fill="{ACCENT}">{total:,}</tspan> contributions</text>',
         f'<text x="{RIGHT}" y="86" text-anchor="end" class="mono" font-size="16" fill="{LABEL}">'
         f'busiest week: {peak}</text>',
         f'<line x1="{LEFT}" y1="104" x2="{RIGHT}" y2="104" stroke="{RULE}" stroke-width="2"/>',
-        '<g class="field" fill="none" stroke-linecap="round">',
     ]
+
+    # scale: contributions per week, with faint gridlines
+    for value in ticks:
+        gy = y(value)
+        if value:
+            s.append(f'<line x1="{LEFT + AXIS}" y1="{gy:.1f}" x2="{RIGHT}" y2="{gy:.1f}" '
+                     f'stroke="{BORDER}" stroke-width="1" stroke-dasharray="2 6"/>')
+        s.append(f'<text x="{LEFT + AXIS - 14}" y="{gy + 5:.1f}" text-anchor="end" class="mono" font-size="14" '
+                 f'fill="{LABEL}">{value:,}</text>')
+    s.append('<g class="field" fill="none" stroke-linecap="round">')
 
     for i, (x, count) in enumerate(zip(xs, counts)):
         lean = rng.uniform(2.0, 9.0)
-        if count == 0 or peak == 0:
-            s.append(f'<path d="M{x:.1f},{GROUND} q1,-3 {lean / 3:.1f},-6" stroke="{OLIVE}" stroke-width="2"/>')
+        if count == 0:
+            s.append(f'<circle cx="{x:.1f}" cy="{GROUND}" r="1.8" fill="{OLIVE}"/>')  # nothing that week
             continue
-        height = 10 + (TALLEST - 10) * count / peak
+        height = max(GROUND - y(count), 3)
         tx, ty = x + lean, GROUND - height
         s.append(
             f'<path d="M{x:.1f},{GROUND} Q{x + lean * 0.2:.1f},{GROUND - height * 0.55:.1f} {tx:.1f},{ty:.1f}" '
@@ -137,7 +163,7 @@ def render(weeks):
             )
     s.append("</g>")
 
-    s.append(f'<line x1="{LEFT}" y1="{GROUND + 1}" x2="{RIGHT}" y2="{GROUND + 1}" stroke="{RULE}" stroke-width="2"/>')
+    s.append(f'<line x1="{LEFT + AXIS}" y1="{GROUND + 1}" x2="{RIGHT}" y2="{GROUND + 1}" stroke="{RULE}" stroke-width="2"/>')
     for x, label in month_labels(weeks, xs):
         s.append(f'<text x="{x:.1f}" y="{H - 26}" text-anchor="middle" class="mono" font-size="15" fill="{LABEL}">{label}</text>')
     s.append("</svg>")

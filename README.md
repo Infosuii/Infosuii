@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/field.svg" width="100%" alt="The field: my GitHub contributions over the last 52 weeks, drawn as silver grass with one stalk per week. Taller stalks mean more contributions, and red plumes mark the three busiest weeks. Redrawn every day." />
+  <img src="assets/field.svg" width="100%" alt="The field: my GitHub contributions over the last 52 weeks, drawn as silver grass with one stalk per week. A scale on the left shows contributions per week, and red plumes mark the three busiest weeks. Redrawn every day." />
 </p>
 
 ### Episode guide · projects and hackathons

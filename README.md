@@ -2,7 +2,7 @@
      Cards live in assets/. assets/field.svg is redrawn every day by .github/workflows/field.yml. -->
 
 <p align="center">
-  <img src="assets/title-card.svg" width="100%" alt="Title card: Om Dhande. Season 1 · 2026 · London. UCL Computer Science MEng student. AI agents · game AI · trading bots. Illustration: a red maple on a hill under a full moon, silver grass in the foreground and a boat with a red sail on dark water." />
+  <img src="assets/title-card.svg" width="100%" alt="Title card: Om Dhande. Season 1 · 2026 · London. UCL Computer Science MEng student. AI agents · game AI · trading bots. Painted night scene: a crimson maple on a grassy hill above a moonlit lake, a boat with a red sail, misty mountains under a full moon and silver grass in the foreground." />
 </p>
 
 <p align="center">

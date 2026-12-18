@@ -30,7 +30,7 @@
 | [t7acct/ucl-moodle-mcp](https://github.com/t7acct/ucl-moodle-mcp) | UCL Moodle MCP | [1 pull request, open](https://github.com/t7acct/ucl-moodle-mcp/pull/1): Linux and Chromium support, `sync_materials` and `list_assessments` |
 | [Infinite-ai-1/Mandate](https://github.com/Infinite-ai-1/Mandate) | Mandate · Microsoft × LSEG Hackathon | [16 commits](https://github.com/Infinite-ai-1/Mandate/commits?author=Infosuii) |
 | [eliohd/vast-data-hack](https://github.com/eliohd/vast-data-hack) | Cysense · VAST Builders Challenge | [13 commits](https://github.com/eliohd/vast-data-hack/commits?author=Infosuii) |
-| CriticalRegion/Claudhino-s_harnesses (private) | Claudhino's Harnesses, upstream | 10 merged pull requests and 1 open · public copy: [Infosuii/Claudhino-s_harnesses](https://github.com/Infosuii/Claudhino-s_harnesses) |
+| CriticalRegion/Claudhino-s_harnesses (private) | Claudhino's Harnesses, upstream | 10 merged pull requests 
 
 <sub>Counts as of 18 Dec 2026. All my public repos: [github.com/Infosuii](https://github.com/Infosuii?tab=repositories)</sub>
 

@@ -5,6 +5,7 @@ One stalk per week: a taller stalk means more contributions that week, and the
 three busiest weeks get red plumes. The workflow in .github/workflows/field.yml
 runs this once a day with its own GITHUB_TOKEN. Standard library only.
 """
+import base64
 import datetime as dt
 import json
 import math
@@ -15,6 +16,8 @@ import urllib.request
 USER = os.environ.get("GH_USER") or os.environ.get("GITHUB_REPOSITORY_OWNER", "")
 TOKEN = os.environ.get("GH_TOKEN", "")
 OUT = os.environ.get("OUT", "assets/field.svg")
+# Optional painted backdrop, embedded so the SVG stays one file.
+BACKDROP = os.environ.get("BACKDROP", "assets/field-bg.jpg")
 
 # Same palette and fonts as the cards in assets/.
 BG, BORDER, RULE = "#0E0D10", "#2C262B", "#221E23"
@@ -93,6 +96,30 @@ def scale(peak):
     return top, list(range(0, top + 1, step))
 
 
+def backdrop():
+    """The card's background: the painting if assets/field-bg.jpg exists, darkened most behind the header."""
+    parts = [
+        "<defs>"
+        f'<clipPath id="inside"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16"/></clipPath>'
+        '<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{BG}" stop-opacity="0.86"/>'
+        f'<stop offset="0.35" stop-color="{BG}" stop-opacity="0.6"/>'
+        f'<stop offset="1" stop-color="{BG}" stop-opacity="0.35"/></linearGradient>'
+        "</defs>",
+        '<g clip-path="url(#inside)">',
+        f'<rect width="{W}" height="{H}" fill="{BG}"/>',
+    ]
+    if os.path.exists(BACKDROP):
+        with open(BACKDROP, "rb") as f:
+            data = base64.b64encode(f.read()).decode()
+        parts.append(f'<image width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice" '
+                     f'href="data:image/jpeg;base64,{data}"/>')
+        parts.append(f'<rect width="{W}" height="{H}" fill="url(#shade)"/>')
+    parts.append("</g>")
+    parts.append(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="none" stroke="{BORDER}" stroke-width="2"/>')
+    return parts
+
+
 def render(weeks):
     counts = [count for _, count in weeks]
     total = sum(counts)
@@ -118,7 +145,7 @@ def render(weeks):
         "@keyframes sway{0%,100%{transform:skewX(0deg)}50%{transform:skewX(-2deg)}}"
         "@media (prefers-reduced-motion: reduce){.field{animation:none}}"
         "</style>",
-        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{BG}" stroke="{BORDER}" stroke-width="2"/>',
+        *backdrop(),
         f'<text xml:space="preserve" x="{LEFT}" y="56" class="sans" font-size="15" font-weight="700" letter-spacing="3" '
         f'fill="{ACCENT}">THE FIELD <tspan fill="{LABEL}" font-weight="400" letter-spacing="1">· contributions</tspan></text>',
         f'<text x="{LEFT}" y="86" class="mono" font-size="16" fill="{TEXT}">'
